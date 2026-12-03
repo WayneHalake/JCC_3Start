@@ -1,0 +1,19 @@
+{
+  "game_version": "demo",
+  "data_confidence": "assumption",
+  "pool_table_path": "champion_pool.json",
+  "odds_table_path": "odds_by_level.json",
+  "three_star_count": 9,
+  "shop_size": 5,
+  "refresh_cost": 2,
+  "champion_cost": 4,
+  "purchase_costs_gold": true,
+  "simulation_default": 100000,
+  "min_level": 2,
+  "max_level": 9,
+  "notes": [
+    "本文件中的数值为演示/假设数据，不代表任何具体赛季的官方数据。",
+    "模式 A 不使用卡池数量与等级费用概率，相关字段在模式 B 启用前不会生效。",
+    "purchase_costs_gold 为 true 时，购买每张目标棋子扣除 champion_cost 金币。"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "data_confidence": "assumption",
+  "source": "用户于 2026-12-03 在会话中提供",
+  "description": "costs: 每个费用的 champion_count（英雄数）、copies_per_champion（每英雄卡数）、total_copies（=乘积）。更新游戏数据时同步修改 total_copies_all。",
+  "game_version": "unverified",
+  "retrieved_at": "2026-12-03",
+  "notes": [
+    "用户提供：1 费 29 个英雄、每个 30 张；2 费 22 个、每个 25 张；3 费 22 个、每个 18 张；4 费 18 个、每个 10 张；5 费 10 个、每个 9 张。",
+    "总张数 = 英雄数 × 每个英雄张数；全池合计 2086 张。",
+    "目标棋子的初始剩余 = 每个英雄张数 - 自己持有 - 其他玩家持有。",
+    "其他英雄按满额处理（假设没有其他人持有非目标棋子）。",
+    "用户表示卡池数据可能还有些出入；赛季/版本未核实，data_confidence 保持 assumption。",
+    "模式 A 不使用本文件；模式 B 的卡池模拟使用。"
+  ],
+  "costs": [
+    { "cost": 1, "champion_count": 29, "copies_per_champion": 30, "total_copies": 870 },
+    { "cost": 2, "champion_count": 22, "copies_per_champion": 25, "total_copies": 550 },
+    { "cost": 3, "champion_count": 22, "copies_per_champion": 18, "total_copies": 396 },
+    { "cost": 4, "champion_count": 18, "copies_per_champion": 10, "total_copies": 180 },
+    { "cost": 5, "champion_count": 10, "copies_per_champion": 9, "total_copies": 90 }
+  ],
+  "total_copies_all": 2086
+}
