@@ -258,9 +258,6 @@ def simulate_budget_pool(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
 ) -> SimulationResult:
     """对单个金币预算执行模式 B 蒙特卡洛。"""
-    if request.mode != "pool":
-        raise ValueError("simulate_budget_pool 需要 request.mode == 'pool'")
-
     config = request.config
     target_budget = request.gold if budget is None else budget
     require_int("budget", target_budget, 0)
@@ -282,7 +279,6 @@ def simulate_budget_pool(
             success_rate=success_rate(successes, trials),
             confidence_interval=wilson_interval(successes, trials),
             elapsed_seconds=elapsed,
-            exact_rate=None,
             cancelled=cancelled,
             model="pool",
             assumptions=POOL_ASSUMPTIONS,
@@ -356,9 +352,6 @@ def run_pool_simulation(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
 ) -> SimulationReport:
     """按多个金币预算依次执行模式 B 模拟。"""
-    if request.mode != "pool":
-        raise ValueError("run_pool_simulation 需要 request.mode == 'pool'")
-
     budget_list = list(budgets) if budgets else [request.gold]
     if not budget_list:
         raise ValueError("金币预算列表不能为空")

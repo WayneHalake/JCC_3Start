@@ -1,53 +1,68 @@
-"""金铲铲追三星概率模拟器 —— V1 引擎层（模式 A：固定命中概率）。
+"""金铲铲追三星概率模拟器 —— 模式 B（动态卡池）。
 
 对外入口：
-    GameConfig          游戏与模型参数（可从 JSON 加载）
-    SimulationRequest   一次模拟的输入
-    run_simulation      多预算蒙特卡洛
-    simulate_budget     单预算蒙特卡洛
-    simulate_single_game 单局模拟（用于校验语义）
-    exact_success_probability 理论精确解（模式 A）
+    GameConfig / SimulationRequest / PoolStrategy
+    run_pool_simulation / simulate_budget_pool
+    simulate_single_game_pool / draw_shop
+    load_pool_table / load_odds_table
 """
 
 from __future__ import annotations
 
 from .models.game_config import DEFAULT_CONFIG_PATH, GameConfig, load_config
 from .models.odds_table import DEFAULT_ODDS_PATH, OddsTable, load_odds_table
+from .models.pool_table import (
+    DEFAULT_POOL_PATH,
+    CostPool,
+    PoolTable,
+    load_pool_table,
+)
 from .models.simulation_result import (
     SimulationReport,
     SimulationRequest,
     SimulationResult,
     validate_request,
 )
-from .engine.hit_rate import HitRateEstimate, estimate_hit_probability
-from .engine.probability import exact_success_probability
-from .engine.simulator import (
-    ASSUMPTIONS,
-    SingleGameResult,
-    run_simulation,
-    simulate_budget,
-    simulate_single_game,
+from .engine.champion_pool import (
+    PoolSingleGameResult,
+    PoolStrategy,
+    ShopDraw,
+    draw_shop,
+    draw_shop_targets,
+    simulate_single_game_pool,
 )
-from .engine.statistics import wilson_interval
+from .engine.pool_simulator import (
+    POOL_ASSUMPTIONS,
+    run_pool_simulation,
+    simulate_budget_pool,
+)
+from .engine.statistics import Z_95, success_rate, wilson_interval
 
 __all__ = [
-    "ASSUMPTIONS",
     "DEFAULT_CONFIG_PATH",
     "DEFAULT_ODDS_PATH",
+    "DEFAULT_POOL_PATH",
+    "CostPool",
     "GameConfig",
-    "HitRateEstimate",
     "OddsTable",
+    "POOL_ASSUMPTIONS",
+    "PoolSingleGameResult",
+    "PoolStrategy",
+    "PoolTable",
+    "ShopDraw",
     "SimulationReport",
     "SimulationRequest",
     "SimulationResult",
-    "SingleGameResult",
-    "estimate_hit_probability",
-    "exact_success_probability",
+    "Z_95",
+    "draw_shop",
+    "draw_shop_targets",
     "load_config",
     "load_odds_table",
-    "run_simulation",
-    "simulate_budget",
-    "simulate_single_game",
+    "load_pool_table",
+    "run_pool_simulation",
+    "simulate_budget_pool",
+    "simulate_single_game_pool",
+    "success_rate",
     "validate_request",
     "wilson_interval",
 ]

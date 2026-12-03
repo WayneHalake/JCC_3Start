@@ -42,11 +42,9 @@ def make_request(**overrides) -> SimulationRequest:
         "gold": 30,
         "owned": 7,
         "champion_cost": 4,
-        "hit_probability": 0.0,
         "simulations": 20_000,
         "config": GameConfig(),
         "seed": 42,
-        "mode": "pool",
         "others_owned": 0,
     }
     values.update(overrides)
@@ -359,21 +357,10 @@ def test_report_metadata(pool, odds):
     assert report.data_confidence == "assumption"
     result = report.results[0]
     assert result.assumptions == POOL_ASSUMPTIONS
-    assert result.exact_rate is None
     assert result.simulations == 1_000
 
 
-def test_pool_functions_require_pool_mode(pool, odds):
-    request = make_request(mode="fixed")
-    with pytest.raises(ValueError, match="mode"):
-        simulate_budget_pool(request, 30, pool_table=pool, odds_table=odds)
-    with pytest.raises(ValueError, match="mode"):
-        run_pool_simulation(request, pool_table=pool, odds_table=odds)
-
-
-def test_invalid_mode_and_others_owned_rejected():
-    with pytest.raises(ValueError, match="mode"):
-        make_request(mode="bad")
+def test_invalid_others_owned_rejected():
     with pytest.raises(ValueError, match="others_owned"):
         make_request(others_owned=-1)
 

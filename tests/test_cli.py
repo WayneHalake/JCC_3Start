@@ -10,10 +10,10 @@ from tft_sim.cli import (
     main,
     parse_budgets,
 )
-from tft_sim.engine.simulator import run_simulation
+from tft_sim.engine.pool_simulator import run_pool_simulation
 from tft_sim.models.game_config import GameConfig
-from tft_sim.models.odds_table import OddsTable
-from tft_sim.models.pool_table import CostPool, PoolTable
+from tft_sim.models.odds_table import OddsTable, load_odds_table
+from tft_sim.models.pool_table import CostPool, PoolTable, load_pool_table
 from tft_sim.models.simulation_result import SimulationRequest
 
 
@@ -26,47 +26,48 @@ def test_parse_budgets():
         parse_budgets("10,abc")
 
 
-def test_format_report_marks_simplified_model():
+def test_format_report_shows_mode_b_and_strategy():
     request = SimulationRequest(
         level=8,
         gold=10,
-        owned=5,
+        owned=7,
         champion_cost=4,
-        hit_probability=0.3,
         simulations=1_000,
         seed=1,
     )
-    report = run_simulation(request, budgets=[10, 20], include_exact=True)
-    text = format_report(report, include_exact=True)
-    assert "简化模型" in text
+    report = run_pool_simulation(
+        request,
+        pool_table=load_pool_table(),
+        odds_table=load_odds_table(),
+        budgets=[10, 20],
+    )
+    text = format_report(report, extra_notes=["同费策略：测试"])
+    assert "模式 B" in text
     assert "95% 置信区间" in text
-    assert "精确解" in text
+    assert "同费策略：测试" in text
     assert "不代表真实对局概率" in text
-    assert "数据可信度：assumption" in text
 
 
 def test_main_rejects_invalid_parameters(capsys):
     assert main(["--owned", "10"]) == 2
-    captured = capsys.readouterr()
-    assert "owned" in captured.err
+    assert "owned" in capsys.readouterr().err
 
 
 def test_main_runs_end_to_end(capsys):
     assert main(["--simulations", "1_000", "--budgets", "10,20", "--seed", "1"]) == 0
     captured = capsys.readouterr()
+    assert "模式 B" in captured.out
     assert "成功率" in captured.out
-    assert "模式 A" in captured.out
 
 
-def test_main_accepts_exact_and_no_purchase_cost(capsys):
+def test_main_accepts_no_purchase_cost(capsys):
     assert (
         main(
             [
                 "--simulations",
                 "1_000",
                 "--budgets",
-                "10,20",
-                "--exact",
+                "10",
                 "--no-purchase-cost",
                 "--seed",
                 "1",
@@ -74,42 +75,7 @@ def test_main_accepts_exact_and_no_purchase_cost(capsys):
         )
         == 0
     )
-    captured = capsys.readouterr()
-    assert "仅扣刷新费" in captured.out
-
-
-def test_level_odds_estimates_hit_probability(capsys):
-    code = main(
-        [
-            "--level-odds",
-            "--level",
-            "8",
-            "--cost",
-            "4",
-            "--champions-of-cost",
-            "10",
-            "--simulations",
-            "1_000",
-            "--budgets",
-            "20",
-            "--seed",
-            "1",
-        ]
-    )
-    assert code == 0
-    captured = capsys.readouterr()
-    assert "命中率推算" in captured.out
-    assert "2.000%" in captured.out
-
-
-def test_level_odds_requires_share_or_champions(capsys):
-    assert main(["--level-odds", "--simulations", "1_000"]) == 2
-    assert "target-share" in capsys.readouterr().err
-
-
-def test_share_without_level_odds_rejected(capsys):
-    assert main(["--target-share", "0.1", "--simulations", "1_000"]) == 2
-    assert "level-odds" in capsys.readouterr().err
+    assert "买牌不扣金币" in capsys.readouterr().out
 
 
 def test_check_config_default(capsys):
